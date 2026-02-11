@@ -1,0 +1,40 @@
+2026-02-11 T-009 deployment and smoke verification
+
+Project: <GCP_PROJECT_ID>
+Region: <GCP_REGION>
+Function: <FUNCTION_NAME>
+Database: <FIRESTORE_DATABASE_ID>
+
+1) Deploy
+- Command: gcloud functions deploy <FUNCTION_NAME> --gen2 --runtime=nodejs22 --region=<GCP_REGION> --project=<GCP_PROJECT_ID> ...
+- Result: SUCCESS
+- Active revision after update: <FUNCTION_REVISION>
+- URL: https://<GCP_REGION>-<GCP_PROJECT_ID>.cloudfunctions.net/<FUNCTION_NAME>
+- Notes: build warning only (package-lock.json recommended)
+
+2) Firestore index
+- Command: gcloud firestore indexes composite list --project=<GCP_PROJECT_ID> --database=<FIRESTORE_DATABASE_ID> --filter=COLLECTION_GROUP:flow_runs
+- Result: READY
+- Index fields:
+  - scope.symbol (ASC)
+  - __name__ (DESC)
+
+3) Smoke HTTP checks
+- Endpoint: /v1/flow-runs/latest
+- Invalid key request status: 401
+- Invalid key body: {"error":{"code":"UNAUTHORIZED","message":"invalid credentials"}}
+- Valid key request status: 200
+- Valid key response summary:
+  - results.length = 2
+  - results[0].docs.length = 0
+  - results[0].meta.partial = true
+
+4) Logging checks
+- Command: gcloud logging read '... jsonPayload.event="request_finished" ...'
+- Result: FOUND
+- Latest event sample:
+  - event = request_finished
+  - partial = true
+  - durationMs = 5045
+
+Conclusion: deploy and smoke checks completed successfully.

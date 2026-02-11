@@ -1,0 +1,19 @@
+{
+  "name": "flowrun-query-api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Cloud Functions gen2 HTTP API for querying FlowRun documents from Firestore.",
+  "main": "index.js",
+  "scripts": {
+    "start": "functions-framework --target=app --port=8080",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@google-cloud/firestore": "^7.11.0",
+    "@google-cloud/functions-framework": "^3.4.5",
+    "express": "^4.21.2"
+  }
+}

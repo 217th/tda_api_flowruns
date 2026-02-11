@@ -1,0 +1,10 @@
+2026-02-10 local verification
+
+- node --test: passed (5 tests, 0 failures)
+- python3 .codex-swarm/agentctl.py task lint: passed
+
+Cloud verification (manual, post-deploy) pending:
+- create/check Firestore composite indexes in <FIRESTORE_DATABASE_ID>
+- deploy <FUNCTION_NAME> function in <GCP_REGION>
+- run unauthorized and authorized smoke curls
+- inspect Cloud Functions logs for request lifecycle events

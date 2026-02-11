@@ -1,0 +1,304 @@
+{
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "Prepare component spec pack from plan",
+      "description": "Expand docs-flowrun-query-api/plan.md into component-specs-prep structure: contract, observability, deploy/envs, WBS, and open questions for the Firestore FlowRun query API.",
+      "status": "DONE",
+      "priority": "high",
+      "owner": "DOCS",
+      "tags": [
+        "flowrun",
+        "api",
+        "specs"
+      ],
+      "depends_on": [],
+      "comments": [
+        {
+          "author": "ORCHESTRATOR",
+          "body": "Start: Expanding plan.md into a complete component spec pack with contracts, deploy/envs, observability, WBS, and open questions to unblock coding tasks T-002..T-006."
+        },
+        {
+          "author": "INTEGRATOR",
+          "body": "Verified: task lint passed and docs-flowrun-query-api spec pack was added (contracts, observability, deploy, WBS, checklist, questions)."
+        }
+      ],
+      "commit": {
+        "hash": "80b3c5f6659beb6151147705456629ced52ed7c1",
+        "message": "🧱 T-001 build flowrun API spec pack"
+      }
+    },
+    {
+      "id": "T-002",
+      "title": "Scaffold Node.js Cloud Function HTTP service",
+      "description": "Create Node.js + Express Cloud Functions gen2 HTTP service skeleton with configuration loading and versioned route wiring for /v1/flow-runs/latest.",
+      "status": "DONE",
+      "priority": "high",
+      "owner": "CODER",
+      "tags": [
+        "flowrun",
+        "api",
+        "node"
+      ],
+      "depends_on": [
+        "T-001"
+      ],
+      "comments": [
+        {
+          "author": "ORCHESTRATOR",
+          "body": "Start: Bootstrapping Node.js + Express Cloud Functions gen2 HTTP skeleton with config loading and route wiring for /v1/flow-runs/latest so downstream tasks can implement auth/query logic."
+        },
+        {
+          "author": "INTEGRATOR",
+          "body": "Verified: Node scaffold created (index.js, src app/router/handler/config, package.json), task lint and node --check passed."
+        }
+      ],
+      "commit": {
+        "hash": "8e40d844ba21a98e4b6aca64a52c370d7de171f4",
+        "message": "🏗️ T-002 scaffold Node.js function HTTP service"
+      }
+    },
+    {
+      "id": "T-003",
+      "title": "Add static API key authentication middleware",
+      "description": "Implement Authorization: Bearer static key auth using API_KEY env and enforce 401 behavior for missing or invalid credentials.",
+      "status": "DONE",
+      "priority": "high",
+      "owner": "CODER",
+      "tags": [
+        "auth",
+        "security"
+      ],
+      "depends_on": [
+        "T-002"
+      ],
+      "comments": [
+        {
+          "author": "ORCHESTRATOR",
+          "body": "Start: Implementing static Authorization Bearer API key authentication middleware and wiring it for /v1/flow-runs/latest to enforce 401 on missing/invalid credentials."
+        },
+        {
+          "author": "INTEGRATOR",
+          "body": "Verified: static Bearer API key middleware implemented and wired on /v1/flow-runs/latest; syntax checks and task lint passed."
+        }
+      ],
+      "commit": {
+        "hash": "3e3381d1895577ca54c6d7ad75dc41e4dcfaaab3",
+        "message": "🔐 T-003 add static bearer auth middleware"
+      }
+    },
+    {
+      "id": "T-004",
+      "title": "Implement Firestore symbol-timeframe fetch engine",
+      "description": "Implement batched query engine against Firestore flow_runs that scans by scope.symbol and __name__ desc, extracts OHLCV_EXPORT timeframe, and collects last 3 docs per requested combination within scan limits.",
+      "status": "DONE",
+      "priority": "high",
+      "owner": "CODER",
+      "tags": [
+        "firestore",
+        "query"
+      ],
+      "depends_on": [
+        "T-002"
+      ],
+      "comments": [
+        {
+          "author": "ORCHESTRATOR",
+          "body": "Start: Building Firestore retrieval engine that scans by symbol in descending documentId order, extracts timeframe from OHLCV_EXPORT step, and collects up to 3 docs per requested combination within scan limits."
+        },
+        {
+          "author": "INTEGRATOR",
+          "body": "Verified: Firestore query engine implemented with symbol grouping, __name__ desc pagination, OHLCV_EXPORT timeframe extraction, and bounded scan logic."
+        }
+      ],
+      "commit": {
+        "hash": "351f60dfd8f8baa039405693135872a0ace113d4",
+        "message": "🧠 T-004 add Firestore symbol-timeframe query engine"
+      }
+    },
+    {
+      "id": "T-005",
+      "title": "Implement latest flow-runs API endpoint",
+      "description": "Implement POST /v1/flow-runs/latest request validation, per-combination processing, partial result metadata, and response shaping including docId and step statuses.",
+      "status": "DONE",
+      "priority": "high",
+      "owner": "CODER",
+      "tags": [
+        "endpoint",
+        "validation"
+      ],
+      "depends_on": [
+        "T-003",
+        "T-004"
+      ],
+      "comments": [
+        {
+          "author": "ORCHESTRATOR",
+          "body": "Start: Implementing POST /v1/flow-runs/latest endpoint request validation, service orchestration, response shaping, and partial metadata behavior."
+        },
+        {
+          "author": "INTEGRATOR",
+          "body": "Verified: endpoint validation and response orchestration implemented for POST /v1/flow-runs/latest with 400/413 handling and query service integration."
+        }
+      ],
+      "commit": {
+        "hash": "03931bb1293001ac6b836fa4aa9e8a826543472f",
+        "message": "🧩 T-005 implement latest flow-runs endpoint"
+      }
+    },
+    {
+      "id": "T-006",
+      "title": "Implement structured logging and error mapping",
+      "description": "Add JSON logging contract events and map internal failures to documented HTTP/domain error responses for the FlowRun query API.",
+      "status": "DONE",
+      "priority": "med",
+      "owner": "CODER",
+      "tags": [
+        "observability",
+        "logging"
+      ],
+      "depends_on": [
+        "T-005",
+        "T-001"
+      ],
+      "comments": [
+        {
+          "author": "ORCHESTRATOR",
+          "body": "Start: Implementing structured JSON logging events and explicit error mapping for auth, validation, Firestore failure, and unexpected handler errors."
+        },
+        {
+          "author": "INTEGRATOR",
+          "body": "Verified: structured JSON logging and request context middleware added; Firestore transient errors mapped to 503 and request lifecycle events instrumented."
+        }
+      ],
+      "commit": {
+        "hash": "e5c39fe2fe4edc32c40c8c9a2ff57efcf6ed323c",
+        "message": "📡 T-006 add structured logging and error mapping"
+      }
+    },
+    {
+      "id": "T-007",
+      "title": "Add automated tests for API behavior",
+      "description": "Add tests for auth, input validation, timeframe extraction, bounded scanning, partial results, and endpoint response contract.",
+      "status": "DONE",
+      "priority": "high",
+      "owner": "TESTER",
+      "tags": [
+        "tests",
+        "api"
+      ],
+      "depends_on": [
+        "T-005"
+      ],
+      "comments": [
+        {
+          "author": "ORCHESTRATOR",
+          "body": "Start: Adding automated tests for auth, request validation, timeframe extraction, bounded scanning, and endpoint response contract."
+        },
+        {
+          "author": "INTEGRATOR",
+          "body": "Verified: node --test passed (5/5); tests cover auth, request validation, timeframe extraction, query bounded scanning, and handler response mapping."
+        }
+      ],
+      "commit": {
+        "hash": "7492b0318952f2561eaa7ddf257c003b0fb02540",
+        "message": "🧪 T-007 add automated tests for API behavior"
+      }
+    },
+    {
+      "id": "T-008",
+      "title": "Document deployment, indexes, and verification",
+      "description": "Document Cloud Functions gen2 deployment steps, required Firestore indexes, smoke checks, and finalize verification artifacts.",
+      "status": "DONE",
+      "priority": "med",
+      "owner": "DOCS",
+      "tags": [
+        "deploy",
+        "firestore"
+      ],
+      "depends_on": [
+        "T-006",
+        "T-007"
+      ],
+      "comments": [
+        {
+          "author": "ORCHESTRATOR",
+          "body": "Start: Finalizing deployment and operations documentation with index creation, smoke verification commands, and release verification artifacts."
+        },
+        {
+          "author": "INTEGRATOR",
+          "body": "Verified: deploy/index/smoke runbook expanded; verification artifact file added; task lint and node --test pass."
+        }
+      ],
+      "commit": {
+        "hash": "d282d3755d387a9a43fc1bf7ca3e9fbea9769670",
+        "message": "📘 T-008 finalize deploy and verification docs"
+      }
+    },
+    {
+      "id": "T-009",
+      "title": "Deploy API to Cloud Functions gen2 and run smoke checks",
+      "description": "Deploy flowrun-query-api to europe-west4 with production config/secrets, run unauthorized and authorized smoke requests, inspect logs, and record verification evidence.",
+      "status": "DONE",
+      "priority": "high",
+      "owner": "INTEGRATOR",
+      "tags": [
+        "deploy",
+        "smoke",
+        "gcp"
+      ],
+      "depends_on": [
+        "T-008"
+      ],
+      "comments": [
+        {
+          "author": "ORCHESTRATOR",
+          "body": "Start: Deploying flowrun-query-api to Cloud Functions gen2 and running smoke checks (401/200 + logs), with verification artifacts captured."
+        },
+        {
+          "author": "INTEGRATOR",
+          "body": "Verified: deployed flowrun-query-api in europe-west4, ensured Firestore index READY, smoke checks passed (401 invalid key, 200 valid key), and request_finished log observed."
+        }
+      ],
+      "commit": {
+        "hash": "6bca64f49814a6716931cd33ae91f2ed745a62b7",
+        "message": "🚀 T-009 deploy function and record smoke checks"
+      }
+    },
+    {
+      "id": "T-010",
+      "title": "Add API usage README for flowrun-query-api",
+      "description": "Create end-user README describing authentication, endpoint contract, request/response examples, error codes, and smoke usage for the deployed flowrun-query-api service.",
+      "status": "DONE",
+      "priority": "med",
+      "owner": "DOCS",
+      "tags": [
+        "docs",
+        "api"
+      ],
+      "depends_on": [
+        "T-009"
+      ],
+      "comments": [
+        {
+          "author": "ORCHESTRATOR",
+          "body": "Start: Writing user-facing API usage README for flowrun-query-api with auth, request/response examples, error mapping, and operational smoke instructions."
+        },
+        {
+          "author": "INTEGRATOR",
+          "body": "Verified: public docs sanitized with placeholders and hardcoded project/database defaults removed from src/config.js; tests and task lint pass."
+        }
+      ],
+      "commit": {
+        "hash": "7e7d9baa8b74071abbc214693d805a447c131b33",
+        "message": "🛡️ T-010 remove hardcoded env defaults"
+      }
+    }
+  ],
+  "meta": {
+    "schema_version": 1,
+    "managed_by": "agentctl",
+    "checksum_algo": "sha256",
+    "checksum": "59040380a6c73471058c705c0ccaeb1a9c76510db9055ef915bb24c013ec7d05"
+  }
+}
